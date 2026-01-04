@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+  <h:head>
+    <title>ログイン</title>
+    <h:outputStylesheet library="css" name="style.css" id="css" />
+  </h:head>
+  <h:body id="body">
+    <h1>ログイン</h1>
+
+    <h:form>
+        <h:outputLabel for="username" value="ユーザー名：" />
+        <h:inputText id="username" value="#{loginBean.user.username}" /><br/>
+
+        <h:outputLabel for="password" value="パスワード：" />
+        <h:inputSecret id="password" value="#{loginBean.user.password}" /><br/>
+
+        <!-- h:commandButtonタグ：type=submitに相当 -->
+        <!-- LoginBean.javaのlogin()を実行 --> 
+        <h:commandButton value="ログイン" action="#{loginBean.login}" />
+
+    </h:form>
+    <h:outputText value="#{flash.fail}" style="color:red;" /><br />
+
+  </h:body>
+</html>

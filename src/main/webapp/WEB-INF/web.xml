@@ -1,0 +1,81 @@
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
+                             http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+         version="3.0">
+         
+        <!-- サーブレットの定義 -->
+        <!-- JSFではFacesServletという共通のサーブレットを使用するため、これを定義 -->
+        <servlet>
+        	<servlet-name>Faces Servlet</servlet-name>
+        	<servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
+           <load-on-startup>1</load-on-startup>
+        </servlet>
+        <!-- サーブレットのマッピング定義 -->
+        <servlet-mapping>
+            <servlet-name>Faces Servlet</servlet-name>
+            <!-- アプリケーションパス -->
+            <!-- /faces/*のようなパターンとJakartaSAecurityAPIの相性が悪いため、.xhtmlで指定（Wildflyの不具合？？） -->
+            <!-- RES_NOT_FOUNDにリダイレクトする事象を回避するため -->
+            <url-pattern>*.xhtml</url-pattern>
+        </servlet-mapping>
+
+        <!-- 認証・認可情報定義 -->
+        <security-constraint>
+            <!-- web-resource-collection：認証情報 -->
+            <web-resource-collection>
+                <!-- web-resource-name：任意の名前 -->
+                <web-resource-name>all-protected</web-resource-name>
+                <!-- url-pattern：認証を必要とするURLパターン -->
+                 <!-- 以下の場合は/faces/配下全体に認証が必要 -->
+                <url-pattern>/app/*</url-pattern>
+            </web-resource-collection>
+            <!-- auth-constraint：認可情報 -->
+            <auth-constraint>
+                <!-- この対象URLにアクセスできるユーザーを定義 -->
+                <role-name>ADMIN</role-name>
+                <role-name>USER</role-name>
+            </auth-constraint>
+        </security-constraint>
+
+        <security-constraint>
+            <web-resource-collection>
+                <web-resource-name>admin-protected</web-resource-name>
+                <url-pattern>/admin/*</url-pattern>
+            </web-resource-collection>
+            <auth-constraint>
+                <role-name>ADMIN</role-name>
+            </auth-constraint>
+        </security-constraint>
+
+        <!-- 注意点 -->
+        <!-- /*は全ユーザー、/admin/*はADMINのみといった制御はかけられない（/*の時点で/admin/*はADMIN以外のユーザーも入れてしまう。） -->
+
+        <!-- 認証不要なリソースに対する設定 -->
+        <security-constraint>
+            <web-resource-collection>
+                <!-- web-resource-name：完全に任意 -->
+                <web-resource-name>public</web-resource-name>
+                <url-pattern>/login.xhtml</url-pattern>
+                <!-- JSFが生成する静的リソース配信URL（css、js、img、PrimeFacesなど） -->
+                <url-pattern>/javax.faces.resource/*</url-pattern>
+                <!-- </auth-constraint>を書かなければ誰でもアクセス可になる。 -->
+            </web-resource-collection>
+        </security-constraint>
+
+        <!-- ロールの定義 -->
+        <security-role>
+            <role-name>ADMIN</role-name>
+        </security-role>
+
+        <security-role>
+            <role-name>USER</role-name>
+        </security-role>
+
+        <!-- 例外処理用 -->
+        <error-page>
+            <error-code>403</error-code>
+            <location>/error/403.xhtml</location>
+        </error-page>
+
+</web-app>
