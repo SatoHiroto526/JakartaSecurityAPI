@@ -30,5 +30,10 @@ public class Service {
         }
         return dtoList;
     }
+
+    public void registerUser(User user) {
+        UserEntity entity = convert.userDtoToEntity(user);
+        repo.registerUser(entity);
+    }
     
 }

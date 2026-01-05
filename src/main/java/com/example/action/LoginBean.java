@@ -119,4 +119,10 @@ public class LoginBean {
         }
     }
 
+    // ユーザーグループ判定用メソッド
+    public boolean hasPermissionn(String permission) {
+        // SecurityContext.getCallerInRole()でユーザーグループを判定
+        return securityContext.isCallerInRole(permission);
+    }
+
 }

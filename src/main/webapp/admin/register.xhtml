@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+  <h:head>
+    <title>ユーザー登録</title>
+    <h:outputStylesheet library="css" name="style.css" id="css" />
+  </h:head>
+  <h:body id="body">
+    <h1>ユーザー登録</h1>
+    <h2><h:outputText value="#{flash.success}" /></h2>
+
+    <h:form>
+        <h3>新規ユーザー登録フォーム</h3>
+        <h:outputLabel for="username" value="ユーザー名：" />
+        <h:inputText id="username" value="#{registerBean.user.username}" /><br/><br/>
+
+        <h:outputLabel for="password" value="パスワード：" />
+        <h:inputSecret id="password" value="#{registerBean.user.password}" /><br/><br/>
+
+        <h:outputLabel for="role" value="ロール：" />
+        <h:selectOneMenu  id="role" value="#{registerBean.user.role}">
+            <f:selectItem itemLabel="USER" itemValue="user" />
+            <f:selectItem itemLabel="ADMIN" itemValue="admin" />
+        </h:selectOneMenu>
+        <br/><br/>
+
+        <h:commandButton value="登録" action="#{registerBean.register}" />
+    </h:form>
+
+    <br/><br/>
+
+    <h:link value="ホーム画面へ" outcome="/app/home.xhtml" />
+
+  </h:body>
+</html>

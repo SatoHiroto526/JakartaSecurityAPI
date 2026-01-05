@@ -11,6 +11,10 @@
     <h2><h:outputText value="#{flash.success}" /></h2>
 
     <br /><br />
+    <!-- rendered="#{loginBean.hasPermissionn('ADMIN')}でADMINユーザーのみに表示（TRUEで表示） -->
+    <h:link value="ユーザー登録（ADMIN権限専用）" outcome="/admin/register.xhtml" rendered="#{loginBean.hasPermissionn('ADMIN')}" />
+
+    <br /><br />
     <h:form>
       <h:commandButton value="ログアウト" action="#{loginBean.logout}" />
     </h:form>

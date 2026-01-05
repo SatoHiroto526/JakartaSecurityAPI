@@ -1,12 +1,15 @@
 package com.example.security;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
+import java.util.Map;
 
 import com.example.dto.User;
 import com.example.service.Service;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.security.enterprise.CallerPrincipal;
@@ -14,6 +17,7 @@ import jakarta.security.enterprise.credential.Credential;
 import jakarta.security.enterprise.credential.UsernamePasswordCredential;
 import jakarta.security.enterprise.identitystore.CredentialValidationResult;
 import jakarta.security.enterprise.identitystore.IdentityStore;
+import jakarta.security.enterprise.identitystore.Pbkdf2PasswordHash;
 
 @ApplicationScoped
 // IdentityStore実装クラス
@@ -22,6 +26,18 @@ public class DatabaseIdentityStore implements IdentityStore {
 
     @Inject
     private Service service;
+
+    @Inject
+    private Pbkdf2PasswordHash passwordHash;
+
+    @PostConstruct
+    public void init() {
+        Map<String, String> parameters = new HashMap<>();
+        parameters.put("Pbkdf2PasswordHash.Iterations", "3072");
+        parameters.put("Pbkdf2PasswordHash.Algorithm", "PBKDF2WithHmacSHA512");
+        parameters.put("Pbkdf2PasswordHash.SaltSizeBytes", "64");
+        passwordHash.initialize(parameters);
+    }
 
     @Override
     // 認証ロジック
@@ -47,8 +63,9 @@ public class DatabaseIdentityStore implements IdentityStore {
             user = userList.get(0);
         }
 
-        // 認証成功の際の処理
-        if (new String(password).equals(user.getPassword())) {
+        // Pbkdf2PasswordHash.verifyでハッシュ化されたパスワードを検証
+        // Pbkdf2PasswordHash.verify：第一引数：Credentialから取り出したchar[]型のパスワード、第二引数：DBなどに保存されているハッシュ化されたパスワード
+        if (passwordHash.verify(password, user.getPassword())) {
             Set<String> role = new HashSet<>();
             if (user.getRole().equals("admin")) {
                 role = Set.of("ADMIN");
